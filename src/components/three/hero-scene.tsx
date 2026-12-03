@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { RoundedBox, Sparkles } from "@react-three/drei";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
+import { useReducedMotion } from "motion/react";
 import * as THREE from "three";
 import { BG, BRASS, CREAM } from "@/lib/theme";
 
@@ -18,14 +19,15 @@ const BAR_COLORS = Array.from({ length: BAR_COUNT }, (_, i) =>
   BRASS_COLOR.clone().lerp(CREAM_COLOR, i / (BAR_COUNT - 1))
 );
 
-function Bars() {
+function Bars({ animate }: { animate: boolean }) {
   const groupRef = useRef<THREE.Group>(null);
   const barsRef = useRef<(THREE.Mesh | null)[]>([]);
 
   useFrame(({ clock }) => {
-    const t = clock.getElapsedTime();
+    // With reduced motion the scene is held at t = 0: same look, no movement.
+    const t = animate ? clock.getElapsedTime() : 0;
 
-    // Autonomous ambient sway — always in motion, no pointer input.
+    // Autonomous ambient sway, driven by the clock only (no pointer input).
     if (groupRef.current) {
       groupRef.current.rotation.y = Math.sin(t * 0.15) * 0.18;
       groupRef.current.rotation.x = Math.sin(t * 0.1) * 0.05;
@@ -73,6 +75,8 @@ function Bars() {
 }
 
 export default function HeroScene() {
+  const reducedMotion = useReducedMotion();
+
   return (
     <Canvas
       camera={{ position: [0, 0.4, 6], fov: 40 }}
@@ -83,12 +87,12 @@ export default function HeroScene() {
       <fog attach="fog" args={[BG, 4, 11]} />
       <ambientLight intensity={0.5} />
       <directionalLight position={[3, 4, 5]} intensity={1} color={CREAM} />
-      <Bars />
+      <Bars animate={!reducedMotion} />
       <Sparkles
         count={40}
         scale={[6, 2.5, 2]}
         size={1.5}
-        speed={0.25}
+        speed={reducedMotion ? 0 : 0.25}
         opacity={0.35}
         color={BRASS}
       />

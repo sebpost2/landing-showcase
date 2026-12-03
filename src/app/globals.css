@@ -56,3 +56,14 @@ body {
     transform: scaleY(1);
   }
 }
+
+/* The looping keyframe animations above are decoration only: switch them off
+   for visitors who ask the OS for reduced motion. JS-driven motion is handled
+   separately (MotionProvider, product-visual.tsx, hero-scene.tsx). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+}

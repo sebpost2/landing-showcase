@@ -8,6 +8,8 @@ const POINT_COUNT = 160;
 const WIDTH = 600;
 const STEP = WIDTH / (POINT_COUNT - 1);
 
+type WaveFn = (i: number, t: number) => number;
+
 function rawWave(i: number, t: number) {
   return 60 + Math.sin(i * 0.35 + t) * 12 + Math.sin(i * 1.1 - t * 1.7) * 7;
 }
@@ -16,7 +18,7 @@ function masteredWave(i: number, t: number) {
   return 60 + Math.sin(i * 0.2 + t * 0.8) * 32;
 }
 
-function buildPoints(fn: (i: number, t: number) => number, t: number) {
+function buildPoints(fn: WaveFn, t: number) {
   let out = "";
   for (let i = 0; i < POINT_COUNT; i++) {
     out += `${(i * STEP).toFixed(2)},${fn(i, t).toFixed(2)} `;
@@ -24,10 +26,15 @@ function buildPoints(fn: (i: number, t: number) => number, t: number) {
   return out;
 }
 
-function useFlowingWave(fn: (i: number, t: number) => number, speed: number) {
+function useFlowingWave(fn: WaveFn, speed: number) {
   const ref = useRef<SVGPolylineElement>(null);
 
   useEffect(() => {
+    // Draw one frame up front so the line exists even if it never animates.
+    ref.current?.setAttribute("points", buildPoints(fn, 0));
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
     let raf: number;
     const start = performance.now();
 
@@ -59,7 +66,7 @@ export function ProductVisual() {
         </h2>
 
         <div className="relative mt-12 space-y-10">
-          <svg width="0" height="0" className="absolute">
+          <svg width="0" height="0" aria-hidden className="absolute">
             <defs>
               <filter id="waveform-glow" x="-50%" y="-50%" width="200%" height="200%">
                 <feGaussianBlur stdDeviation="4" result="blur" />
@@ -80,7 +87,11 @@ export function ProductVisual() {
             <p className="mb-2 font-mono text-[11px] uppercase tracking-widest text-cream-muted">
               Raw input · -22 LUFS
             </p>
-            <svg viewBox="0 0 600 120" className="h-20 w-full text-cream-muted">
+            <svg
+              viewBox="0 0 600 120"
+              aria-hidden
+              className="h-20 w-full text-cream-muted"
+            >
               <polyline
                 ref={rawRef}
                 fill="none"
@@ -100,7 +111,11 @@ export function ProductVisual() {
             <p className="mb-2 font-mono text-[11px] uppercase tracking-widest text-brass">
               Mastered output · -14 LUFS
             </p>
-            <svg viewBox="0 0 600 120" className="h-20 w-full text-brass">
+            <svg
+              viewBox="0 0 600 120"
+              aria-hidden
+              className="h-20 w-full text-brass"
+            >
               <polyline
                 ref={masteredRef}
                 fill="none"

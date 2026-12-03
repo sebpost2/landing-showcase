@@ -13,7 +13,7 @@ export function Cta() {
       <div className="relative mt-8 inline-block">
         <span
           aria-hidden
-          className="absolute inset-0 rounded-full bg-brass blur-xl animate-[cta-pulse_3s_ease-in-out_infinite]"
+          className="absolute inset-0 rounded-full bg-brass opacity-40 blur-xl animate-[cta-pulse_3s_ease-in-out_infinite]"
         />
         <a
           href="#"

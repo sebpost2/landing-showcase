@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { easeOut } from "@/lib/motion";
+
+const ROTATE_MS = 5000;
 
 const QUOTES = [
   {
@@ -27,13 +29,19 @@ const QUOTES = [
 
 export function Testimonials() {
   const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const reducedMotion = useReducedMotion();
 
+  // Depends on `index` so the countdown restarts whenever the quote changes,
+  // including when a dot is clicked. Otherwise a manual pick could be replaced
+  // almost immediately by the next automatic tick.
   useEffect(() => {
-    const id = setInterval(() => {
+    if (paused || reducedMotion) return;
+    const id = setTimeout(() => {
       setIndex((i) => (i + 1) % QUOTES.length);
-    }, 5000);
-    return () => clearInterval(id);
-  }, []);
+    }, ROTATE_MS);
+    return () => clearTimeout(id);
+  }, [index, paused, reducedMotion]);
 
   const current = QUOTES[index];
 
@@ -55,7 +63,13 @@ export function Testimonials() {
         ))}
       </div>
 
-      <div className="relative mx-auto max-w-2xl text-center">
+      <div
+        className="relative mx-auto max-w-2xl text-center"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocus={() => setPaused(true)}
+        onBlur={() => setPaused(false)}
+      >
         <p className="font-mono text-xs uppercase tracking-[0.3em] text-brass">
           On the record
         </p>
@@ -81,8 +95,10 @@ export function Testimonials() {
           {QUOTES.map((q, i) => (
             <button
               key={q.name}
+              type="button"
               onClick={() => setIndex(i)}
               aria-label={`Show testimonial from ${q.name}`}
+              aria-current={i === index ? "true" : undefined}
               className={`h-1.5 w-6 rounded-full transition-colors ${
                 i === index ? "bg-brass" : "bg-surface"
               }`}

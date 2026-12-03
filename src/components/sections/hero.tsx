@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { motion } from "motion/react";
 import { Knob } from "@/components/knob";
+import { SceneBoundary } from "@/components/three/scene-boundary";
 import { easeOut } from "@/lib/motion";
 
 const HeroScene = dynamic(() => import("@/components/three/hero-scene"), {
@@ -41,6 +42,7 @@ export function Hero() {
       </motion.p>
 
       <div
+        aria-hidden
         className="h-64 w-full max-w-3xl"
         style={{
           maskImage:
@@ -49,7 +51,9 @@ export function Hero() {
             "radial-gradient(ellipse 60% 70% at center, black 45%, transparent 100%)",
         }}
       >
-        <HeroScene />
+        <SceneBoundary>
+          <HeroScene />
+        </SceneBoundary>
       </div>
 
       <motion.div
